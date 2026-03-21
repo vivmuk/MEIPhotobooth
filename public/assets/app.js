@@ -9,7 +9,6 @@ const cameraView    = $("cameraView");
 const previewView   = $("previewView");
 const consentModal  = $("consentModal");
 const teamModal     = $("teamModal");
-const settingsModal = $("settingsModal");
 const promptModal   = $("promptModal");
 
 const startBtn         = $("startBtn");
@@ -18,8 +17,6 @@ const cancelConsentBtn = $("cancelConsentBtn");
 const homeBtn          = $("homeBtn");
 const previewHomeBtn   = $("previewHomeBtn");
 const flipBtn          = $("flipBtn");
-const settingsBtn      = $("settingsBtn");
-const closeSettingsBtn = $("closeSettingsBtn");
 const retakeBtn        = $("retakeBtn");
 const customPromptBtn  = $("customPromptBtn");
 const cancelPromptBtn  = $("cancelPromptBtn");
@@ -41,11 +38,12 @@ const presetGrid    = $("presetGrid");
 const teamNameInput = $("teamNameInput");
 const cancelTeamBtn = $("cancelTeamBtn");
 const confirmTeamBtn = $("confirmTeamBtn");
-const modelList     = $("modelList");
+const modelBar      = $("modelBar");
 
 const splashOverlay = $("splashOverlay");
 const splashTitle   = $("splashTitle");
 const splashMessage = $("splashMessage");
+const aiTipEl       = $("aiTip");
 const secretLobster = $("secretLobster");
 
 const statusEl = $("status");
@@ -58,12 +56,44 @@ let selectedModel = "qwen-edit";
 let presets = [];
 let models = [];
 let facingMode = "user";
+let tipInterval = null;
+let tipIndex = 0;
 
 const splashLines = [
   { title: "Cooking up the magic…",  message: "Our lobster artists are polishing your scene." },
   { title: "Tuning the tide…",       message: "Adding wave motion and maritime energy." },
   { title: "Almost there…",          message: "Balancing colors, banners and fun details." },
   { title: "Setting sail…",          message: "Your masterpiece is on its way." },
+  { title: "Hauling in the catch…",  message: "Gathering the finest pixels from the sea." },
+  { title: "Charting the course…",   message: "Navigating through creative waters." },
+];
+
+const aiTips = [
+  "AI image models learn from millions of images to understand visual patterns and styles.",
+  "The more specific your prompt, the better the AI can match your vision.",
+  "Try switching models above to see how different AI engines interpret the same photo!",
+  "AI preserves faces by analyzing key facial landmarks and proportions.",
+  "Each generation is unique — the same prompt never produces the exact same image twice.",
+  "AI uses 'diffusion' — starting from noise and gradually refining into a clear image.",
+  "Style keywords like 'cinematic' or 'watercolor' dramatically change the output.",
+  "Image-to-image editing preserves your photo's structure while applying new styles.",
+  "AI understands lighting descriptions — 'golden hour' creates a warm, magical mood.",
+  "Larger AI models generally produce more detailed and coherent images.",
+  "The same prompt on different models can produce surprisingly different results.",
+  "AI handles group photos well — it maintains each person's unique features.",
+  "Color descriptions in prompts help guide the AI's palette choices.",
+  "AI image generation typically takes 5-30 seconds depending on model complexity.",
+  "Pro tip: Try the same photo with every preset to find your favorite style!",
+  "AI models improve rapidly — today's models are dramatically better than last year's.",
+  "Style transfer separates content (your photo) from style (the artistic look).",
+  "Resolution and detail improve with each new generation of AI models.",
+  "Custom prompts give you unlimited creative control over your transformation.",
+  "AI can blend concepts — like combining 'pirate ship' with 'team photo' seamlessly.",
+  "Negative space in your photo gives AI more room for creative backgrounds.",
+  "AI interprets 'dramatic' differently than 'soft' — word choice matters!",
+  "Group selfies work great — AI preserves everyone's position and expression.",
+  "Higher-priced models often produce more photorealistic and detailed results.",
+  "Your photo's lighting affects the final result — well-lit photos transform best.",
 ];
 
 function setStatus(msg) {
@@ -79,6 +109,23 @@ function goHome() {
   stopCamera();
   show(welcomeView);
   setStatus("");
+}
+
+/* ── Model Bar ── */
+
+function renderModelBar() {
+  if (!modelBar) return;
+  modelBar.innerHTML = "";
+  models.forEach((m) => {
+    const chip = document.createElement("button");
+    chip.className = `model-chip${m.id === selectedModel ? " active" : ""}`;
+    chip.innerHTML = `<span class="chip-icon">${m.icon || ""}</span><span class="chip-label">${m.shortName || m.name}</span>`;
+    chip.onclick = () => {
+      selectedModel = m.id;
+      renderModelBar();
+    };
+    modelBar.appendChild(chip);
+  });
 }
 
 /* ── Presets ── */
@@ -114,31 +161,6 @@ function showTeamModal() {
 
 function hideTeamModal() {
   teamModal.classList.add("hidden");
-}
-
-/* ── Settings / Model Picker ── */
-
-function renderModels() {
-  modelList.innerHTML = "";
-  models.forEach((m) => {
-    const opt = document.createElement("div");
-    opt.className = `model-option${m.id === selectedModel ? " active" : ""}`;
-    opt.innerHTML = `<span class="model-dot"></span><span class="model-name">${m.name}</span><span class="model-price">$${m.price.toFixed(2)}</span>`;
-    opt.onclick = () => {
-      selectedModel = m.id;
-      renderModels();
-    };
-    modelList.appendChild(opt);
-  });
-}
-
-function showSettings() {
-  renderModels();
-  settingsModal.classList.remove("hidden");
-}
-
-function hideSettings() {
-  settingsModal.classList.add("hidden");
 }
 
 /* ── Custom Prompt ── */
@@ -181,6 +203,7 @@ async function loadConfig() {
     if (Array.isArray(data?.models) && data.models.length) {
       models = data.models;
       if (data.defaultModel) selectedModel = data.defaultModel;
+      renderModelBar();
     }
     setStatus("Ready · Choose a style above");
   } catch {
@@ -272,10 +295,23 @@ function showSplash() {
   const line = splashLines[Math.floor(Math.random() * splashLines.length)];
   splashTitle.textContent = line.title;
   splashMessage.textContent = line.message;
+
+  tipIndex = Math.floor(Math.random() * aiTips.length);
+  if (aiTipEl) aiTipEl.textContent = aiTips[tipIndex];
+
+  tipInterval = setInterval(() => {
+    tipIndex = (tipIndex + 1) % aiTips.length;
+    if (aiTipEl) aiTipEl.textContent = aiTips[tipIndex];
+  }, 4000);
+
   splashOverlay.classList.remove("hidden");
 }
 
 function hideSplash() {
+  if (tipInterval) {
+    clearInterval(tipInterval);
+    tipInterval = null;
+  }
   splashOverlay.classList.add("hidden");
 }
 
@@ -410,9 +446,6 @@ flipBtn.onclick = flipCamera;
 captureBtn.onclick = capturePhoto;
 downloadBtn.onclick = downloadCurrent;
 retakeBtn.onclick = handleRetake;
-
-settingsBtn.onclick = showSettings;
-closeSettingsBtn.onclick = hideSettings;
 
 customPromptBtn.onclick = showPromptModal;
 cancelPromptBtn.onclick = hidePromptModal;

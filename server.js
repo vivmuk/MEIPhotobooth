@@ -15,10 +15,10 @@ const port = Number(process.env.PORT || 3100);
 const DEFAULT_MODEL = process.env.VENICE_IMAGE_EDIT_MODEL || "qwen-edit";
 
 const MODELS = {
-  "qwen-edit":            { name: "Qwen Edit",        price: 0.04, ratios: ["auto","1:1","3:2","16:9","21:9","9:16","2:3","3:4","4:5"] },
-  "grok-imagine-edit":    { name: "Grok Imagine",     price: 0.04, ratios: ["auto","1:1","3:2","16:9","21:9","9:16","2:3","3:4","4:5"] },
-  "nano-banana-2-edit":   { name: "Nano Banana 2",    price: 0.10, ratios: ["auto","1:1","3:2","16:9","21:9","9:16","2:3","3:4","4:5"] },
-  "nano-banana-pro-edit": { name: "Nano Banana Pro",   price: 0.18, ratios: ["auto","1:1","3:2","16:9","21:9","9:16","2:3","3:4","4:5"] },
+  "qwen-edit":            { name: "Qwen Edit",       shortName: "Qwen", icon: "⚡", price: 0.04, ratios: ["auto","1:1","3:2","16:9","21:9","9:16","2:3","3:4","4:5"] },
+  "grok-imagine-edit":    { name: "Grok Imagine",    shortName: "Grok", icon: "🧠", price: 0.04, ratios: ["auto","1:1","3:2","16:9","21:9","9:16","2:3","3:4","4:5"] },
+  "nano-banana-2-edit":   { name: "Nano Banana 2",   shortName: "Nano", icon: "🍌", price: 0.10, ratios: ["auto","1:1","3:2","16:9","21:9","9:16","2:3","3:4","4:5"] },
+  "nano-banana-pro-edit": { name: "Nano Banana Pro",  shortName: "Pro",  icon: "👑", price: 0.18, ratios: ["auto","1:1","3:2","16:9","21:9","9:16","2:3","3:4","4:5"] },
 };
 
 const upload = multer({
@@ -32,37 +32,37 @@ const PRESETS = {
   lobster_dock: {
     label: "Lobster Dock",
     icon: "🦞",
-    prompt: "Photo of the person on a New England lobster dock at golden hour. Fun cartoon lobsters in the background — peeking from traps, waving claws, wearing tiny captain hats. Lobster traps, harbor boats, warm cinematic lighting, vibrant colors.",
+    prompt: "Photo of every person in the image on a New England lobster dock at golden hour. Fun cartoon lobsters in the background — peeking from traps, waving claws, wearing tiny captain hats. Lobster traps, harbor boats, warm cinematic lighting, vibrant colors. Preserve each person's face and likeness exactly.",
   },
   watercolor_boston: {
     label: "Watercolor Boston",
     icon: "🎨",
-    prompt: "Watercolor painting of the person with the Boston skyline behind them — Zakim Bridge, Custom House Tower, harbor sailboats. Soft pastel watercolor brush strokes, warm amber sunset, dreamy atmosphere, smiling warmly.",
+    prompt: "Watercolor painting of every person in the image with the Boston skyline behind them — Zakim Bridge, Custom House Tower, harbor sailboats. Soft pastel watercolor brush strokes, warm amber sunset, dreamy atmosphere, everyone smiling warmly. Preserve each person's face and likeness exactly.",
   },
   hand_caricature: {
     label: "Caricature",
     icon: "✏️",
-    prompt: "Hand-painted caricature of the person with playful exaggerated proportions. New England lobster harbor background, fishing boats, lobster traps, colorful buoys. Bright cheerful colors, fun expression, smiling brightly.",
+    prompt: "Hand-painted caricature of every person in the image with playful exaggerated proportions. New England lobster harbor background, fishing boats, lobster traps, colorful buoys. Bright cheerful colors, fun expressions, everyone smiling brightly. Preserve each person's face and likeness exactly.",
   },
   hollywood_poster: {
     label: "Movie Poster",
     icon: "🎬",
-    prompt: "Dramatic Hollywood movie poster of the person. Cinematic lighting, bold colors, shallow depth of field, heroic pose. Title 'MEI 2026' in bold cinematic metallic lettering at the bottom. Film grain, dramatic sky, lens flare.",
+    prompt: "Dramatic Hollywood movie poster featuring every person in the image. Cinematic lighting, bold colors, shallow depth of field, heroic poses. Title 'MEI 2026' in bold cinematic metallic lettering at the bottom. Film grain, dramatic sky, lens flare. Preserve each person's face and likeness exactly.",
   },
-  pixar_3d: {
-    label: "Pixar 3D",
-    icon: "🧸",
-    prompt: "Pixar-style 3D animated cartoon character version of the person. Smooth stylized skin, large expressive eyes, vibrant colors, Pixar studio lighting, playful colorful background, cheerful expression.",
+  ghibli_cartoon: {
+    label: "Cartoon",
+    icon: "🌸",
+    prompt: "Studio Ghibli anime style portrait of every person in the image. Soft hand-painted watercolor textures, warm nostalgic lighting, gentle pastel colors, detailed expressive eyes, whimsical background with floating clouds and lush greenery. Preserve each person's recognizable face features and likeness exactly.",
   },
   team_banner: {
     label: "Team Banner",
     icon: "🚩",
-    prompt: "The person with a large maritime banner behind them showing '{{TEAM_NAME}}' in gold nautical lettering on a navy ribbon, 'MEI 2026' below. Clean event photography, warm lighting, no extra people.",
+    prompt: "Every person in the image standing together on the deck of an epic pirate ship, sails billowing in the wind, ocean waves crashing around the hull. A large pirate-style banner reads '{{TEAM_NAME}}' in bold gold lettering on weathered canvas, 'MEI 2026' below. Dramatic sunset sky, adventurous atmosphere. Preserve each person's face and likeness exactly.",
   },
   ai_future: {
     label: "AI Future",
     icon: "🤖",
-    prompt: "The person in a futuristic cyberpunk coastal city. Neon buildings, robotic lobster drones flying overhead, neon reflections on wet streets. Glowing neon sign reads 'Made with ❤️ by Medical AI'.",
+    prompt: "Every person in the image in a futuristic cyberpunk city. Neon buildings, robotic lobster drones flying overhead, neon reflections on wet streets. Glowing neon sign reads 'Made with ❤️ by Medical AI'. Preserve each person's face and likeness exactly.",
   },
 };
 
@@ -100,15 +100,17 @@ app.get("/api/config", (_req, res) => {
       icon: value.icon,
     }));
 
-  const models = Object.entries(MODELS).map(([id, m]) => ({
+  const modelList = Object.entries(MODELS).map(([id, m]) => ({
     id,
     name: m.name,
+    shortName: m.shortName,
+    icon: m.icon,
     price: m.price,
   }));
 
   res.json({
     presets: publicPresets,
-    models,
+    models: modelList,
     defaultModel: DEFAULT_MODEL,
   });
 });

@@ -90,8 +90,10 @@
         <div class="pv-header">
           <button id="previewHomeBtn" class="btn-round" title="Back to Home">🏠</button>
           <h2 class="pv-title">Choose Your Adventure</h2>
-          <button id="settingsBtn" class="btn-round" title="Settings">⚙️</button>
+          <div class="pv-header-spacer"></div>
         </div>
+
+        <div class="model-bar" id="modelBar"></div>
 
         <div class="pv-photo">
           <div class="photo-frame">
@@ -102,6 +104,7 @@
                 <h3 id="splashTitle">Cooking up the magic…</h3>
                 <p id="splashMessage">Our lobster artists are painting your scene</p>
                 <div class="wave-loader"><span></span><span></span><span></span></div>
+                <p id="aiTip" class="ai-tip"></p>
               </div>
             </div>
           </div>
@@ -156,22 +159,6 @@
         <div class="modal-btns">
           <button id="cancelPromptBtn" class="btn btn-ghost">Cancel</button>
           <button id="submitPromptBtn" class="btn btn-primary">Generate!</button>
-        </div>
-        <div class="modal-rope"></div>
-      </div>
-    </section>
-
-    <!-- ═══════════ SETTINGS MODAL ═══════════ -->
-    <section id="settingsModal" class="modal hidden">
-      <div class="modal-backdrop"></div>
-      <div class="modal-card settings-card">
-        <div class="modal-rope"></div>
-        <div class="modal-emoji">⚙️</div>
-        <h3 class="modal-heading">Settings</h3>
-        <p class="modal-sub">Choose your AI engine</p>
-        <div id="modelList" class="model-list"></div>
-        <div class="modal-btns">
-          <button id="closeSettingsBtn" class="btn btn-primary">Done</button>
         </div>
         <div class="modal-rope"></div>
       </div>
